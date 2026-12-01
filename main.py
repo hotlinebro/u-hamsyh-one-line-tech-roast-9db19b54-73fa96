@@ -1,45 +1,51 @@
-# SPDX-License-Identifier: MIT
-"""One-Line Tech Roast — make.fun entry.
+#!/usr/bin/env python3
+"""One-Line Tech Roast entry.
 
-Writes a single roast line to /output/entry.txt.
+Writes a single-line roast of tech/AI to /output/entry.txt.
 
-The line was chosen against the judge brief in RULES.txt, in the brief's
-own priority order:
-  1. Roasts tech/AI in a single line (aims at the model itself).
-  2. Genuine surprise: the setup praises the question, the snap dodges it.
-  3. Specific and recognisable (ChatGPT's trademark "Great question!"
-     opener) instead of a recycled printer/robot/cloud joke.
-  4. Every word earns its place: nine words, the laugh lands fast.
-  5. Reads cleanly out loud with a clean final beat.
-The jab lands on the technology, never on a person.
+The roast: ChatGPT greets every question with cheerful praise, then
+answers a question nobody asked -- a jab at the model itself, specific
+and recognisable, with the snap landing on "a different one".
 """
 
 import os
 import sys
 
-ROAST = "ChatGPT said 'Great question!' then answered a different one."
-
-OUTPUT_PATH = "/output/entry.txt"
+ENTRY = "ChatGPT said 'Great question!' then answered a different one."
 
 
 def main() -> int:
-    text = ROAST.strip()
+    out_dir = "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+
+    # Self-check: the gate wants UTF-8 text of 1..160 chars, not only
+    # whitespace, exactly one line.
+    text = ENTRY.strip()
     if not (1 <= len(text) <= 160):
-        print(f"entry must be 1-160 chars, got {len(text)}", file=sys.stderr)
+        print(f"entry length {len(text)} outside 1..160", file=sys.stderr)
         return 1
-    if not text.strip():
-        print("entry must not be only whitespace", file=sys.stderr)
+    if "\n" in text or "\r" in text:
+        print("entry must be a single line", file=sys.stderr)
         return 1
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    # Self-check: read back exactly what the gate will see.
-    with open(OUTPUT_PATH, "r", encoding="utf-8") as fh:
-        written = fh.read()
-    assert written == text, "round-trip mismatch"
-    assert "\n" not in written, "entry must be a single line"
-    assert 1 <= len(written.encode("utf-8")) <= 160, "entry bytes out of gate range"
-    print(f"wrote {len(text)} chars to {OUTPUT_PATH}: {text}")
+    if "  " in text or text != text.strip():
+        print("entry has double spaces or stray whitespace", file=sys.stderr)
+        return 1
+
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text + "\n")
+
+    # Round-trip verification: read it back and confirm what we wrote.
+    with open(path, "r", encoding="utf-8") as f:
+        back = f.read()
+    if back != text + "\n":
+        print("round-trip mismatch", file=sys.stderr)
+        return 1
+    if os.path.getsize(path) != len((text + "\n").encode("utf-8")):
+        print("byte-size mismatch", file=sys.stderr)
+        return 1
+
+    print(f"wrote {len(text)} chars to {path}")
     return 0
 
 
