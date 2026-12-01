@@ -9,7 +9,7 @@ own priority order:
   2. Genuine surprise: the setup praises the question, the snap dodges it.
   3. Specific and recognisable (ChatGPT's trademark "Great question!"
      opener) instead of a recycled printer/robot/cloud joke.
-  4. Every word earns its place: ten words, the laugh lands fast.
+  4. Every word earns its place: nine words, the laugh lands fast.
   5. Reads cleanly out loud with a clean final beat.
 The jab lands on the technology, never on a person.
 """
